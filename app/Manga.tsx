@@ -121,8 +121,8 @@ export default function Manga({chapters}: {chapters: Chapter[]}) {
               {pages.map((panels, i) => (
                 <div key={i}>
                   <div onClick={i === lastPage ? closeBook : undefined} style={{height: "100%", boxSizing: "border-box", display: "flex", flexDirection: "column", gap: 3, background: "#fff", cursor: i === lastPage ? "pointer" : undefined}}>
-                    {panels.map((p, j) => (
-                      <figure key={`${j}-${p.img}`} style={{position: "relative", flex: "1 1 0", margin: 0, minHeight: 0, overflow: "hidden"}}>
+                    {panels.map(p => (
+                      <figure key={p.img} style={{position: "relative", flex: "1 1 0", margin: 0, minHeight: 0, overflow: "hidden"}}>
                         <img src={p.img} alt="" style={{position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover", filter: p.img.includes("cover") ? "saturate(.9)" : "none"}} />
                         {p.img.includes("cover") && <div style={wear} />}
                         {p.img.includes("cover") && <div style={scuffLayer} />}
