@@ -14,11 +14,13 @@
 import HTMLFlipBook from "react-pageflip"
 import {useCallback, useEffect, useRef, useState} from "react"
 import type {Chapter} from "./chapters"
+import {CDN} from "./mangaCDN"
 type Panel = {img: string; text?: string}
-const chapterImg = (folder: string, name: string) => `/manga/${encodeURIComponent(folder)}/${encodeURIComponent(name)}`
+const chapterImg = (folder: string, name: string) => `${CDN}/manga/${encodeURIComponent(folder)}/${encodeURIComponent(name)}`
 const captions: Record<string, [string?, string?]> = {"Chapter.1": ["", "CONTINUED..."], "Chapter.2": ["", "CONTINUED..."], "Chapter.3": ["", "CONTINUED..."], "Chapter.4": ["", "CONTINUED..."], "Chapter.5": ["", "END!"]}
 const closeHint = "Click to close"
-const freeCount = 2
+const freeCount = 4
+
 const makePages = (chapter: Chapter): Panel[][] => {
   const [first, last] = captions[chapter.folder] ?? []
   const frames = chapter.frames.map((name, i) => ({
@@ -36,6 +38,7 @@ const makePages = (chapter: Chapter): Panel[][] => {
   }
   return [[{img: chapterImg(chapter.folder, chapter.cover)}],...body.filter(p => p.length),[{img: chapterImg(chapter.folder, chapter.back)}]]
 };
+
 const noise = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.8' numOctaves='3'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.18'/%3E%3C/svg%3E")`;
 const dust = (rgb: string, seed: number) => `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='900'%3E%3Cfilter id='d'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.25' numOctaves='2' seed='${seed}'/%3E%3CfeColorMatrix values='${rgb} 14 0 0 0 -10.8'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23d)' opacity='.5'/%3E%3C/svg%3E")`;
 const spine = "linear-gradient(90deg, rgba(0,0,0,.55), rgba(255,255,255,.45) 1.8%, rgba(0,0,0,.35) 3.5%, rgba(255,255,255,.15) 5%, transparent 8%)";

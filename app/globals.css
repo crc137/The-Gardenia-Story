@@ -233,6 +233,5 @@ figcaption {
   .close-ring.bottom { bottom: 1dvh }
 }
 
-@media (max-width: 800px) and (orientation: portrait) {body::after {content: "";position: fixed;inset: 0;z-index: 9999;background: #000 url('/rotate-smartphone.jpg') center / contain no-repeat}}
-figure {border-right: .3rem solid white;border-left: .3rem solid white;border-top: .3rem solid white;border-bottom: .3rem solid white}
+/* figure {border-right: .3rem solid white;border-left: .3rem solid white;border-top: .3rem solid white;border-bottom: .3rem solid white} */
 figcaption {top: 16rem !important; left: 29rem !important}
