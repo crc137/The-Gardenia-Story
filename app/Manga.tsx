@@ -16,7 +16,7 @@ import {useCallback, useEffect, useRef, useState} from "react"
 import type {Chapter} from "./chapters"
 type Panel = {img: string; text?: string}
 const chapterImg = (folder: string, name: string) => `/manga/${encodeURIComponent(folder)}/${encodeURIComponent(name)}`
-const captions: Record<string, [string?, string?]> = {"Chapter.1": ["", "CONTINUED..."]}
+const captions: Record<string, [string?, string?]> = {"Chapter.1": ["", "CONTINUED..."], "Chapter.2": ["", "CONTINUED..."], "Chapter.3": ["", "CONTINUED..."], "Chapter.4": ["", "CONTINUED..."], "Chapter.5": ["", "END!"]}
 const closeHint = "Click to close"
 const freeCount = 2
 const makePages = (chapter: Chapter): Panel[][] => {
@@ -121,8 +121,8 @@ export default function Manga({chapters}: {chapters: Chapter[]}) {
               {pages.map((panels, i) => (
                 <div key={i}>
                   <div onClick={i === lastPage ? closeBook : undefined} style={{height: "100%", boxSizing: "border-box", display: "flex", flexDirection: "column", gap: 3, background: "#fff", cursor: i === lastPage ? "pointer" : undefined}}>
-                    {panels.map(p => (
-                      <figure key={p.img} style={{position: "relative", flex: "1 1 0", margin: 0, minHeight: 0, overflow: "hidden"}}>
+                    {panels.map((p, j) => (
+                      <figure key={`${j}-${p.img}`} style={{position: "relative", flex: "1 1 0", margin: 0, minHeight: 0, overflow: "hidden"}}>
                         <img src={p.img} alt="" style={{position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover", filter: p.img.includes("cover") ? "saturate(.9)" : "none"}} />
                         {p.img.includes("cover") && <div style={wear} />}
                         {p.img.includes("cover") && <div style={scuffLayer} />}
