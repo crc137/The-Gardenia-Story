@@ -19,7 +19,7 @@ type Panel = {img: string; text?: string}
 const chapterImg = (folder: string, name: string) => `${CDN}/manga/${encodeURIComponent(folder)}/${encodeURIComponent(name)}`
 const captions: Record<string, [string?, string?]> = {"Chapter.1": ["", "CONTINUED..."], "Chapter.2": ["", "CONTINUED..."], "Chapter.3": ["", "CONTINUED..."], "Chapter.4": ["", "CONTINUED..."], "Chapter.5": ["", "END!"]}
 const closeHint = "Click to close"
-const freeCount = 4
+const freeCount = 5
 
 const makePages = (chapter: Chapter): Panel[][] => {
   const [first, last] = captions[chapter.folder] ?? []
