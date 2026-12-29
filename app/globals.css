@@ -63,7 +63,7 @@ figcaption {
 .shelf {
   --bg-unit: max(calc(100vw / 2352), calc(100dvh / 1008));
   --book-h: calc(360 * var(--bg-unit));
-  --book-step: 0;
+  --book-step: 0rem;
   display: flex;
   align-items: flex-end;
   justify-content: center;
