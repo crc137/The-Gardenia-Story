@@ -119,7 +119,7 @@ export default function Manga({chapters}: {chapters: Chapter[]}) {
                         <img src={p.img} alt="" style={{position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover", filter: p.img.includes("cover") ? "saturate(.9)" : "none"}} />
                         {p.img.includes("cover") && <div style={wear} />}
                         {p.img.includes("cover") && <div style={scuffLayer} />}
-                        {p.text && (<figcaption style={{position: "absolute", top: 8, left: 8, padding: ".25rem .625rem", background: "#fff", color: "#111", border: ".125rem solid #111"}}>{p.text}</figcaption>)}
+                        {p.text && (<figcaption style={{background: "#fff", color: "#111"}}>{p.text}</figcaption>)}
                       </figure>
                     ))}
                   </div>
