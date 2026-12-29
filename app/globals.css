@@ -17,7 +17,7 @@
   src: url('/WhoDares-BoldItalic.woff2') format('woff2'),url('/WhoDares-BoldItalic.woff') format('woff');
   font-weight: bold;
   font-style: italic;
-  font-display: swap;
+  font-display: swap
 }
 
 @font-face {
@@ -25,12 +25,12 @@
   src: url('/WhoDares.woff2') format('woff2'),url('/WhoDares.woff') format('woff');
   font-weight: normal;
   font-style: normal;
-  font-display: swap;
+  font-display: swap
 }
 
 :root {
   --background: #ffffff;
-  --foreground: #171717;
+  --foreground: #171717
 }
 
 @theme inline {
@@ -38,13 +38,13 @@
   --color-foreground: var(--foreground);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
-  --font-whodares: 'Who Dares?!';
+  --font-whodares: 'Who Dares?!'
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
     --background: #0a0a0a;
-    --foreground: #ededed;
+    --foreground: #ededed
   }
 }
 
@@ -63,7 +63,7 @@ figcaption {
 .shelf {
   --bg-unit: max(calc(100vw / 2352), calc(100dvh / 1008));
   --book-h: calc(360 * var(--bg-unit));
-  --book-step: 0px;
+  --book-step: 0;
   display: flex;
   align-items: flex-end;
   justify-content: center;
@@ -82,17 +82,17 @@ figcaption {
   text-align: center;
   margin: 0 calc(34 * var(--bg-unit));
   cursor: pointer;
-  perspective: 1600px;
-  filter: drop-shadow(0 12px 10px #0009)
+  perspective: 100rem;
+  filter: drop-shadow(0 .75rem .625rem #0009)
 }
 
 .book::after {
   content: "";
   position: absolute;
-  left: -8px;
-  right: -8px;
-  bottom: -5px;
-  height: 10px;
+  left: -.5rem;
+  right: -.5rem;
+  bottom: -.313rem;
+  height: .625rem;
   background: radial-gradient(ellipse at center, #000c, transparent 72%);
   z-index: -1
 }
@@ -103,17 +103,17 @@ figcaption {
   inset: 0;
   transform-origin: 0 50%;
   background: #181410 center / 100% 100% no-repeat;
-  border-radius: 2px 4px 4px 2px;
-  box-shadow: inset 3px 0 4px #ffffff55, inset 0 -2px 3px #0009, 4px 6px 14px #0008;
+  border-radius: .125rem .25rem .25rem .125rem;
+  box-shadow: inset .188rem 0 .25rem #ffffff55, inset 0 -.125rem .188rem #0009, .25rem .375rem .875rem #0008;
   transition: transform .45s cubic-bezier(.22,.8,.25,1), box-shadow .45s;
   overflow: hidden
 }
 
 .book .effect {
-  width: 18px;
+  width: 1.125rem;
   height: 100%;
-  margin-left: 8px;
-  border-left: 2px solid #00000020;
+  margin-left: .5rem;
+  border-left: .125rem solid #00000020;
   background: linear-gradient(90deg, rgba(255,255,255,.18), rgba(255,255,255,0));
   transition: all .45s ease
 }
@@ -122,7 +122,7 @@ figcaption {
   width: 90%;
   height: 100%;
   position: absolute;
-  border-radius: 3px;
+  border-radius: .188rem;
   background: linear-gradient(90deg, rgba(255,255,255,0), rgba(255,255,255,.16));
   top: 0;
   right: 0;
@@ -133,29 +133,29 @@ figcaption {
 .book:hover .book-cover {
   transform: rotateY(-28deg);
   transform-style: preserve-3d;
-  box-shadow: inset 3px 0 4px #ffffff55, inset 0 -2px 3px #0009, 16px 10px 18px -4px #0009
+  box-shadow: inset .188rem 0 .25rem #ffffff55, inset 0 -.125rem .188rem #0009, 1rem .625rem 1.125rem -.25rem #0009
 }
 
-.book:hover .effect { width: 36px }
+.book:hover .effect { width: 2.25rem }
 .book:hover .light { opacity: 1; width: 70% }
 
 .book-inside {
-  width: calc(100% - 2px);
+  width: calc(100% - .125rem);
   height: 100%;
   position: relative;
-  border: 1px solid #555;
-  border-left: 6px solid #2b2118;
-  border-radius: 2px 3px 3px 2px;
+  border: .063rem solid #555;
+  border-left: .375rem solid #2b2118;
+  border-radius: .125rem .188rem .188rem .125rem;
   background: #f4f0e6;
-  box-shadow:8px 12px 24px -8px #0009,inset -2px 0 0 #999,inset -3px 0 0 #d8d2c4,inset -4px 0 0 #fff,inset -5px 0 0 #d8d2c4,inset -6px 0 0 #fff,inset -7px 0 0 #d8d2c4,inset -8px 0 0 #fff,inset -9px 0 0 #d8d2c4
+  box-shadow:.5rem .75rem 1.5rem -.5rem #0009,inset -.125rem 0 0 #999,inset -.188rem 0 0 #d8d2c4,inset -.25rem 0 0 #fff,inset -.313rem 0 0 #d8d2c4,inset -.375rem 0 0 #fff,inset -.438rem 0 0 #d8d2c4,inset -.5rem 0 0 #fff,inset -.563rem 0 0 #d8d2c4
 }
 
 .book .title {
   font-family: Who-Dares, sans-serif;
-  font-size: clamp(11px, calc(24 * var(--bg-unit)), 21px);
+  font-size: clamp(.688rem, calc(24 * var(--bg-unit)), 1.313rem);
   width: 100%;
   color: #d8c9b4;
-  text-shadow: 0 2px 6px #000;
+  text-shadow: 0 .125rem .375rem #000;
   text-align: center;
   position: absolute;
   top: calc(-44 * var(--bg-unit));
@@ -179,11 +179,11 @@ figcaption {
 .book-taken { cursor: default; filter: none }
 .book-taken::after { opacity: .3 }
 .book-taken .title { opacity: 0 !important }
-.book-taken .book-inside { background: #4b4b4b; border-color: #3d3d3d; box-shadow: inset -2px 0 0 #444, inset -4px 0 0 #555 }
+.book-taken .book-inside { background: #4b4b4b; border-color: #3d3d3d; box-shadow: inset -.125rem 0 0 #444, inset -.25rem 0 0 #555 }
 
 .book-taken .book-cover {
   background: linear-gradient(#7a7a7a, #4a4a4a);
-  box-shadow: inset 0 0 24px #0006, 4px 6px 14px #0006;
+  box-shadow: inset 0 0 1.5rem #0006, .25rem .375rem .875rem #0006;
   opacity: .7
 }
 
@@ -200,7 +200,7 @@ figcaption {
   object-fit: contain;
   pointer-events: none;
   z-index: 2;
-  filter: drop-shadow(0 3px 6px #000a)
+  filter: drop-shadow(0 .188rem .375rem #000a)
 }
 
 .book-locked { cursor: default }
@@ -210,7 +210,7 @@ figcaption {
 .close-ring {
   position: absolute;
   font-family: Who-Dares, sans-serif;
-  font-size: clamp(12px, 1.1vw, 15px);
+  font-size: clamp(.75rem, 1.1vw, .938rem);
   letter-spacing: .18em;
   color: #fff;
   opacity: 0;
@@ -228,10 +228,66 @@ figcaption {
 .close-ring.left { left: 5vw; top: 50%; transform: translate(-50%, -50%) rotate(-90deg) }
 .close-ring.right { right: 5vw; top: 50%; transform: translate(50%, -50%) rotate(90deg) }
 
-@media (max-height: 560px) {
+@media (max-height: 35rem) {
   .close-ring.top { top: 1dvh }
   .close-ring.bottom { bottom: 1dvh }
 }
 
-/* figure {border-right: .3rem solid white;border-left: .3rem solid white;border-top: .3rem solid white;border-bottom: .3rem solid white} */
-figcaption {top: 16rem !important; left: 29rem !important}
+figure figcaption {
+  position: absolute;
+  top: .5rem;
+  left: .5rem;
+  z-index: 2;
+  max-width: calc(100% - 2rem);
+  box-sizing: border-box;
+  overflow-wrap: break-word
+}
+
+html,body {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  overflow: hidden
+}
+
+* { box-sizing: border-box }
+figure { min-width: 0;min-height: 0 }
+  
+figure.manga-panel {
+  border-color:#fff;
+  border-radius:calc(.2rem * 1.4);
+  border-width:.15rem
+}
+
+figure img {
+  display: block;
+  max-width: 100%
+}
+
+@media (max-width: 37.5rem) {
+  .shelf { padding-left: 2vw;padding-right: 2vw }
+  .close-ring { font-size: .688rem }
+}
+
+.manga-frame {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  object-position: center
+}
+
+figure:has(.manga-img:not([data-state]))::before {
+  content: "";
+  position: absolute;
+  inset: .25rem;
+  border-radius: .375rem;
+  background: #d9d9d9 linear-gradient(100deg, transparent 30%, #f2f2f2 50%, transparent 70%) no-repeat;
+  background-size: 200% 100%;
+  animation: skeleton 1.4s ease-in-out infinite
+}
+
+@keyframes skeleton {from { background-position: 200% 0 }to { background-position: -200% 0 }}
+@media (prefers-reduced-motion: reduce) {figure:has(.manga-img:not([data-state]))::before { animation: none }}

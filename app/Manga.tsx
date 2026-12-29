@@ -17,25 +17,15 @@ import type {Chapter} from "./chapters"
 import {CDN} from "./mangaCDN"
 type Panel = {img: string; text?: string}
 const chapterImg = (folder: string, name: string) => `${CDN}/manga/${encodeURIComponent(folder)}/${encodeURIComponent(name)}`
-const captions: Record<string, [string?, string?]> = {"Chapter.1": ["", "CONTINUED..."], "Chapter.2": ["", "CONTINUED..."], "Chapter.3": ["", "CONTINUED..."], "Chapter.4": ["", "CONTINUED..."], "Chapter.5": ["", "END!"]}
+const captions: Record<string, [string?, string?]> = {"Chapter.1": ["", "CONTINUED..."], "Chapter.2": ["", "CONTINUED..."], "Chapter.3": ["", "CONTINUED..."], "Chapter.4": ["", "CONTINUED..."], "Chapter.5": ["", "CONTINUED..."], "Chapter.6": ["", "CONTINUED..."], "Chapter.7": ["", "END!"]}
 const closeHint = "Click to close"
 const freeCount = 5
 
 const makePages = (chapter: Chapter): Panel[][] => {
   const [first, last] = captions[chapter.folder] ?? []
-  const frames = chapter.frames.map((name, i) => ({
-    img: chapterImg(chapter.folder, name),
-    text: i === 0 ? first : i === chapter.frames.length - 1 ? last : undefined,
-  }))
-  const spreads = Math.max(1, Math.ceil(frames.length / 3))
-  const base = Math.floor(frames.length / spreads), rem = frames.length % spreads
+  const frames = chapter.frames.map((name, i) => ({img: chapterImg(chapter.folder, name),text: i === 0 ? first : i === chapter.frames.length - 1 ? last : undefined}))
   const body: Panel[][] = []
-  let i = 0
-  for (let s = 0; s < spreads; s++) {
-    const size = base + (s < rem ? 1 : 0)
-    body.push(frames.slice(i, i + size))
-    i += size
-  }
+  for (let i = 0; i < frames.length; i += 3) body.push(frames.slice(i, i + 3))
   return [[{img: chapterImg(chapter.folder, chapter.cover)}],...body.filter(p => p.length),[{img: chapterImg(chapter.folder, chapter.back)}]]
 };
 
@@ -47,7 +37,7 @@ const fold = "linear-gradient(177deg, transparent 78%, rgba(255,255,255,.2) 79.3
 const age = "linear-gradient(rgba(128,128,128,.08), rgba(128,128,128,.08))";
 const scuff = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='900'%3E%3Cfilter id='s'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.35' numOctaves='5' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 .92 0 0 0 0 .9 0 0 0 0 .85 0 0 0 20 -13'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23s)'/%3E%3C/svg%3E")`;
 const edgeMask = "linear-gradient(90deg, #000, transparent 1%), radial-gradient(ellipse at center, transparent 80%, #000 100%)";
-const wear = {position: "absolute", inset: 0, pointerEvents: "none", backgroundImage: `${dust("0 0 0 0 0 0 0 0 0 0 0 0 0 0 0", 3)}, ${dust("0 0 0 0 .85 0 0 0 0 .75 0 0 0 0 .45", 8)}, ${spine}, ${fold}, ${noise}, ${age}`, boxShadow: "inset 0 0 50px rgba(30,30,30,.75), inset -4px 0 0 rgba(215,213,205,.8), inset 0 -4px 0 rgba(215,213,205,.8)"} as const;
+const wear = {position: "absolute", inset: 0, pointerEvents: "none", backgroundImage: `${dust("0 0 0 0 0 0 0 0 0 0 0 0 0 0 0", 3)}, ${dust("0 0 0 0 .85 0 0 0 0 .75 0 0 0 0 .45", 8)}, ${spine}, ${fold}, ${noise}, ${age}`, boxShadow: "inset 0 0 3.125rem rgba(30,30,30,.75), inset -.25rem 0 0 rgba(215,213,205,.8), inset 0 -.25rem 0 rgba(215,213,205,.8)"} as const;
 const scuffLayer = {position: "absolute", inset: 0, pointerEvents: "none", backgroundImage: scuff, WebkitMaskImage: edgeMask, maskImage: edgeMask, WebkitMaskComposite: "source-over", maskComposite: "add"} as const;
 const flipDefaults = {className: "", style: {}, startPage: 0, drawShadow: true, flippingTime: 1000, startZIndex: 0, autoSize: true, maxShadowOpacity: 1, mobileScrollSupport: true, clickEventForward: true, useMouseEvents: true, swipeDistance: 30, showPageCorners: true, disableFlipByClick: false};
 const readerWidth = "min(98vw, calc(96dvh * 1.3))";
@@ -99,7 +89,7 @@ export default function Manga({chapters}: {chapters: Chapter[]}) {
 
   return (
     <main style={{position: "fixed", inset: 0, overflow: "hidden", background: "#000"}}>
-      <div className="shelf" style={{opacity: openChapter === null ? 1 : .42, filter: openChapter === null ? "none" : "blur(1px)", transition: "opacity .6s, filter .6s"}}>
+      <div className="shelf" style={{opacity: openChapter === null ? 1 : .42, filter: openChapter === null ? "none" : "blur(.063rem)", transition: "opacity .6s, filter .6s"}}>
         {chapters.map((c, i) => (
           <div className={`book${openChapter === i ? " book-taken" : ""}${i >= freeCount ? " book-locked" : ""}`} key={c.folder} ref={el => {shelfRefs.current[i] = el}} style={{["--i" as string]: i % 3}}>
             <div className="title">{c.title}</div>
@@ -119,17 +109,17 @@ export default function Manga({chapters}: {chapters: Chapter[]}) {
       {openChapter !== null && (
         <div style={{position: "absolute", inset: 0, display: "grid", placeItems: "center", zIndex: 2, pointerEvents: "none"}}>
           {(["top", "right", "bottom", "left"] as const).map(side => (<div key={side} className={`close-ring ${side}${page === lastPage && !closing && !entering ? " visible" : ""}`} onClick={closeBook}>{closeHint}</div>))}
-          <div ref={readerRef} style={{width: readerWidth, transform: `translate(${entering || closing ? returnTo.dx : 0}px, ${entering || closing ? returnTo.dy : 0}px) scale(${entering || closing ? returnTo.scale : 1}) translateX(${shift})`, opacity: closing ? 0 : entering ? .85 : 1, transition: "transform .6s cubic-bezier(.22,.8,.25,1), opacity .45s .2s", pointerEvents: "auto"}}>
+          <div ref={readerRef} style={{width: typeof readerWidth === "number" ? `${readerWidth / 16}rem` : readerWidth, transform: `translate(${entering || closing ? returnTo.dx / 16 : 0}rem, ${entering || closing ? returnTo.dy / 16 : 0}rem) scale(${entering || closing ? returnTo.scale : 1}) translateX(${shift})`, opacity: closing ? 0 : entering ? .85 : 1, transition: "transform .6s cubic-bezier(.22,.8,.25,1), opacity .45s .2s", pointerEvents: "auto"}}>
             <HTMLFlipBook key={folder} {...flipDefaults} width={600} height={900} size="stretch" minWidth={140} maxWidth={1200} minHeight={210} maxHeight={1800} usePortrait showCover onFlip={e => setPage(e.data)} onInit={e => setPortrait(e.data.mode === "portrait")} onChangeOrientation={e => setPortrait(e.data === "portrait")}>
               {pages.map((panels, i) => (
                 <div key={i}>
-                  <div onClick={i === lastPage ? closeBook : undefined} style={{height: "100%", boxSizing: "border-box", display: "flex", flexDirection: "column", gap: 3, background: "#fff", cursor: i === lastPage ? "pointer" : undefined}}>
+                  <div onClick={i === lastPage ? closeBook : undefined} style={{height: "100%", boxSizing: "border-box", display: "flex", flexDirection: "column", justifyContent: "center", gap: 3, background: "#fff", cursor: i === lastPage ? "pointer" : undefined}}>
                     {panels.map((p, j) => (
-                      <figure key={`${j}-${p.img}`} style={{position: "relative", flex: "1 1 0", margin: 0, minHeight: 0, overflow: "hidden"}}>
+                      <figure key={`${j}-${p.img}`} className={i > 0 && i < pages.length - 1 ? "manga-panel" : undefined} style={{position: "relative", flex: i > 0 && i < pages.length - 1 ? "0 0 calc((100% - .375rem) / 3)" : "1 1 0", margin: 0, minHeight: 0, overflow: "hidden", display: "flex", alignItems: "center", justifyContent: "center", background: "#fff"}}>
                         <img src={p.img} alt="" style={{position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover", filter: p.img.includes("cover") ? "saturate(.9)" : "none"}} />
                         {p.img.includes("cover") && <div style={wear} />}
                         {p.img.includes("cover") && <div style={scuffLayer} />}
-                        {p.text && (<figcaption style={{position: "absolute", top: 8, left: 8, padding: "4px 10px", background: "#fff", color: "#111", border: "2px solid #111"}}>{p.text}</figcaption>)}
+                        {p.text && (<figcaption style={{position: "absolute", top: 8, left: 8, padding: ".25rem .625rem", background: "#fff", color: "#111", border: ".125rem solid #111"}}>{p.text}</figcaption>)}
                       </figure>
                     ))}
                   </div>
