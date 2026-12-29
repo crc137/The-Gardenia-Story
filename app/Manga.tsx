@@ -22,11 +22,11 @@ const closeHint = "Click to close"
 const freeCount = 5
 
 const makePages = (chapter: Chapter): Panel[][] => {
-  const [first, last] = captions[chapter.folder] ?? []
-  const frames = chapter.frames.map((name, i) => ({img: chapterImg(chapter.folder, name),text: i === 0 ? first : i === chapter.frames.length - 1 ? last : undefined}))
+  const [, last] = captions[chapter.folder] ?? []
+  const frames = chapter.frames.map((name, i) => ({img: chapterImg(chapter.folder, name), text: i === chapter.frames.length - 1 ? last : undefined}))
   const body: Panel[][] = []
   for (let i = 0; i < frames.length; i += 3) body.push(frames.slice(i, i + 3))
-  return [[{img: chapterImg(chapter.folder, chapter.cover)}],...body.filter(p => p.length),[{img: chapterImg(chapter.folder, chapter.back)}]]
+  return [[{img: chapterImg(chapter.folder, chapter.cover)}], ...body, [{img: chapterImg(chapter.folder, chapter.back)}]]
 };
 
 const noise = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.8' numOctaves='3'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.18'/%3E%3C/svg%3E")`;
@@ -50,8 +50,8 @@ export default function Manga() {
   const shelfRefs = useRef<(HTMLDivElement | null)[]>([]), readerRef = useRef<HTMLDivElement | null>(null);
   const folder = openChapter === null ? "" : chapters[openChapter].folder;
   const pages = openChapter === null ? [] : makePages(chapters[openChapter]);
-  const lastPage = pages.length % 2 === 0 ? pages.length - 1 : Math.max(0, pages.length - 2);
-  const shift = portrait ? "0" : page === 0 ? "-25%" : page === lastPage && pages.length % 2 === 0 ? "25%" : "0";
+  const lastPage = (portrait ? pages.length : 1 + Math.ceil(Math.max(0, pages.length - 1) / 2)) - 1;
+  const shift = portrait ? "0" : page === 0 ? "-25%" : page === lastPage ? "25%" : "0";
   const slotTransform = (el: HTMLElement) => {
     const s = el.getBoundingClientRect()
     const w = readerRef.current?.offsetWidth || Math.min(window.innerWidth * .98, window.innerHeight * .98 * 1.3)
@@ -85,11 +85,13 @@ export default function Manga() {
     return () => {active = false}
   }, [retry])
 
-  useEffect(() => {
-    if (openChapter === null || closing || page !== lastPage) return
-    const t = setTimeout(closeBook, 5000)
-    return () => clearTimeout(t)
-  }, [page, openChapter, closing, lastPage, closeBook])
+  const goToChapter = (i: number) => {
+    if (closing || openChapter === null || i < 0 || i >= chapters.length || i === openChapter) return
+    const slot = shelfRefs.current[i]
+    if (slot) setReturnTo(slotTransform(slot))
+    setClosing(true)
+    setTimeout(() => {setOpenChapter(i); setPage(0); setPortrait(false); setClosing(false)}, 600)
+  }
 
   useEffect(() => {
     if (openChapter === null) return
@@ -102,7 +104,7 @@ export default function Manga() {
     <main style={{position: "fixed", inset: 0, overflow: "hidden", background: "#000"}}>
       <div className="shelf" style={{opacity: openChapter === null ? 1 : .42, filter: openChapter === null ? "none" : "blur(.063rem)", transition: "opacity .6s, filter .6s"}}>
         {chapters.map((c, i) => (
-          <div className={`book${openChapter === i ? " book-taken" : ""}${i >= freeCount ? " book-locked" : ""}`} key={c.folder} ref={el => {shelfRefs.current[i] = el}} style={{["--i" as string]: i % 3}}>
+          <div className={`book${openChapter === i ? " book-taken" : ""}${i >= freeCount ? " book-locked" : ""}`} key={c.folder} ref={el => {shelfRefs.current[i] = el}} style={{["--i" as string]: i % 3, ["--depth" as string]: i}}>
             <div className="title">{c.title}</div>
             <div className="book-inside" />
             <div className="book-cover" style={openChapter === i || !c.cover ? undefined : {backgroundImage: `url("${chapterImg(c.folder, c.cover)}")`}}>
@@ -121,18 +123,18 @@ export default function Manga() {
         <div style={{position: "absolute", inset: 0, display: "grid", placeItems: "center", zIndex: 2, pointerEvents: "none"}}>
           {(["top", "right", "bottom", "left"] as const).map(side => (<div key={side} className={`close-ring ${side}${page === lastPage && !closing && !entering ? " visible" : ""}`} onClick={closeBook}>{closeHint}</div>))}
           <div ref={readerRef} style={{width: typeof readerWidth === "number" ? `${readerWidth / 16}rem` : readerWidth, transform: `translate(${entering || closing ? returnTo.dx / 16 : 0}rem, ${entering || closing ? returnTo.dy / 16 : 0}rem) scale(${entering || closing ? returnTo.scale : 1}) translateX(${shift})`, opacity: closing ? 0 : entering ? .85 : 1, transition: "transform .6s cubic-bezier(.22,.8,.25,1), opacity .45s .2s", pointerEvents: "auto"}}>
-            <HTMLFlipBook key={folder} {...flipDefaults} width={600} height={900} size="stretch" minWidth={140} maxWidth={1200} minHeight={210} maxHeight={1800} usePortrait showCover onFlip={e => setPage(e.data)} onInit={e => setPortrait(e.data.mode === "portrait")} onChangeOrientation={e => setPortrait(e.data === "portrait")}>
+            <HTMLFlipBook key={folder} {...flipDefaults} width={600} height={900} size="stretch" minWidth={240} maxWidth={1200} minHeight={210} maxHeight={1800} usePortrait showCover onFlip={e => setPage(e.data)} onInit={e => setPortrait(e.data.mode === "portrait")} onChangeOrientation={e => setPortrait(e.data === "portrait")}>
               {pages.map((panels, i) => (
                 <div key={i}>
-                  <div onClick={i === lastPage ? closeBook : undefined} style={{height: "100%", boxSizing: "border-box", display: "flex", flexDirection: "column", justifyContent: "center", gap: 3, background: "#fff", cursor: i === lastPage ? "pointer" : undefined}}>
+                  <div onClick={i === lastPage ? () => openChapter + 1 < chapters.length ? goToChapter(openChapter + 1) : closeBook() : undefined} style={{height: "100%", boxSizing: "border-box", display: "flex", flexDirection: "column", justifyContent: "center", gap: 3, background: "#fff", cursor: i === lastPage ? "pointer" : undefined}}>
                     {panels.map((p, j) => (
-                      <figure key={`${j}-${p.img}`} className={i > 0 && i < pages.length - 1 ? "manga-panel" : undefined} style={{position: "relative", flex: i > 0 && i < pages.length - 1 ? "0 0 calc((100% - .375rem) / 3)" : "1 1 0", margin: 0, minHeight: 0, overflow: "hidden", display: "flex", flexDirection: "column", alignItems: "center", background: "#fff"}}>
-                        <div style={{position: "relative", flex: "1 1 0", width: "100%", minHeight: 0, overflow: "hidden"}}>
+                      <figure key={`${j}-${p.img}`} className={i > 0 && i < pages.length - 1 ? "manga-panel" : undefined} style={{position: "relative", flex: "1 1 0", margin: 0, minHeight: 0, overflow: "hidden", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", background: "#fff"}}>
+                        <div style={{position: "absolute", inset: 0, overflow: "hidden"}}>
                           <img src={p.img} alt="" style={{position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover", filter: p.img.includes("cover") ? "saturate(.9)" : "none"}} />
                           {p.img.includes("cover") && <div style={wear} />}
                           {p.img.includes("cover") && <div style={scuffLayer} />}
+                          {p.text && (<figcaption style={{background: "#fff", color: "#111"}}>{p.text}</figcaption>)}
                         </div>
-                        {p.text && (<figcaption style={{background: "#fff", color: "#111"}}>{p.text}</figcaption>)}
                       </figure>
                     ))}
                   </div>
@@ -140,6 +142,11 @@ export default function Manga() {
               ))}
             </HTMLFlipBook>
           </div>
+          {page === lastPage && !closing && !entering && (
+            <button onClick={() => openChapter + 1 < chapters.length ? goToChapter(openChapter + 1) : closeBook()} style={{position: "absolute", bottom: "12dvh", left: "50%", transform: "translateX(-50%)", zIndex: 4, pointerEvents: "auto", padding: ".375rem .875rem", background: "#fff", color: "#111", border: ".125rem solid #111", fontFamily: "Who-Dares, sans-serif", fontSize: ".75rem", cursor: "pointer"}}>
+              {openChapter + 1 < chapters.length ? " NEXT CHAPTER → " : " CLOSE "}
+            </button>
+          )}
         </div>
       )}
       {status !== "ready" && (

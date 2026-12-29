@@ -86,6 +86,32 @@ figcaption {
   filter: drop-shadow(0 .75rem .625rem #0009)
 }
 
+@media (max-width: 37.5rem) and (orientation: portrait) {
+  .shelf {
+    --bg-unit: max(calc(100vw / 941), calc(100dvh / 1672));
+    --book-w: calc(390 * var(--bg-unit));
+    --book-h: calc(542 * var(--bg-unit)); /* ширина × 1.636, чтобы обложку не плющило */
+    --depth-y: calc(15 * var(--bg-unit)); /* высота ступеньки */
+    --floor: calc(50% + 480 * var(--bg-unit)); /* где стоит нижняя книга */
+    --clue-y: calc(50% + 120 * var(--bg-unit));
+    display: block;
+    padding: 0;
+    background: linear-gradient(#0003, #0008), url('/bg.t.webp') center / cover no-repeat
+  }
+  .book {
+    width: var(--book-w);
+    height: var(--book-h);
+    position: absolute;
+    left: 50%;
+    top: calc(var(--floor) - var(--book-h));
+    margin: 0 0 0 calc(var(--book-w) / -2);
+    filter: none; /* эта тень может мылить картинку */
+    transform-origin: 50% 0;
+    transform: translateY(calc(var(--depth, 0) * -1 * var(--depth-y))) scale(calc(1 - var(--depth, 0) * .05));
+    z-index: calc(20 - var(--depth, 0))
+  }
+}
+
 .book::after {
   content: "";
   position: absolute;
@@ -176,7 +202,7 @@ figcaption {
   cursor: pointer
 }
 
-.book-taken { cursor: default; filter: none }
+.book-taken { cursor: default; filter: none; z-index: 30 }
 .book-taken::after { opacity: .3 }
 .book-taken .title { opacity: 0 !important }
 .book-taken .book-inside { background: #4b4b4b; border-color: #3d3d3d; box-shadow: inset -.125rem 0 0 #444, inset -.25rem 0 0 #555 }
@@ -234,15 +260,43 @@ figcaption {
 }
 
 figure figcaption {
-  flex: 0 0 auto;
-  align-self: flex-start;
-  max-width: 100%;
+  position: absolute;
+  bottom: .375rem;
+  right: .375rem;
+  z-index: 2;
+  max-width: calc(100% - .5rem);
   box-sizing: border-box;
-  overflow-wrap: break-word;
-  padding: .125rem .375rem;
-  font-size: .625rem;
-  line-height: 1.2;
-  border: .0625rem solid #111
+  white-space: nowrap;
+  padding: .125rem .3125rem;
+  font-size: clamp(.375rem, 1.2vw, .625rem);
+  line-height: 1.1;
+  text-align: center;
+  border: .0625rem solid #111;
+  border-radius: .0625rem .375rem .375rem .375rem
+}
+
+figure figcaption::after,
+figure figcaption::before {
+  content: "";
+  position: absolute;
+  left: .375rem;
+  width: 0;
+  height: 0;
+  border-style: solid
+}
+
+figure figcaption::after {
+  top: -.3125rem;
+  border-width: 0 .3125rem .3125rem 0;
+  border-color: transparent transparent #111 transparent
+}
+
+figure figcaption::before {
+  top: -.1875rem;
+  left: .4375rem;
+  border-width: 0 .1875rem .1875rem 0;
+  border-color: transparent transparent #fff transparent;
+  z-index: 1
 }
 
 html,body {
@@ -270,7 +324,16 @@ figure img {
 @media (max-width: 37.5rem) {
   .shelf { padding-left: 2vw;padding-right: 2vw }
   .close-ring { font-size: .688rem }
-  figure figcaption { font-size: .5rem }
+  figure figcaption {
+    bottom: .1875rem;
+    right: .1875rem;
+    max-width: calc(100% - .25rem);
+    padding: .0625rem .25rem;
+    font-size: .4375rem;
+    border-radius: .0625rem .25rem .25rem .25rem
+  }
+  figure figcaption::after { top: -.1875rem; left: .1875rem; border-width: 0 .1875rem .1875rem 0 }
+  figure figcaption::before { top: -.109375rem; left: .234375rem; border-width: 0 .109375rem .109375rem 0 }
 }
 
 .manga-frame {
