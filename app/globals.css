@@ -240,7 +240,11 @@ figure figcaption {
   z-index: 2;
   max-width: calc(100% - 2rem);
   box-sizing: border-box;
-  overflow-wrap: break-word
+  overflow-wrap: break-word;
+  padding: .25rem .625rem;
+  font-size: .75rem;
+  line-height: 1.2;
+  border: .125rem solid #111
 }
 
 html,body {
@@ -268,6 +272,14 @@ figure img {
 @media (max-width: 37.5rem) {
   .shelf { padding-left: 2vw;padding-right: 2vw }
   .close-ring { font-size: .688rem }
+  figure figcaption {
+    top: .25rem;
+    left: .25rem;
+    max-width: calc(100% - .5rem);
+    padding: .125rem .375rem;
+    font-size: .5rem;
+    border-width: .0625rem
+  }
 }
 
 .manga-frame {
