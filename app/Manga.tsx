@@ -94,7 +94,7 @@ export default function Manga({chapters}: {chapters: Chapter[]}) {
           <div className={`book${openChapter === i ? " book-taken" : ""}${i >= freeCount ? " book-locked" : ""}`} key={c.folder} ref={el => {shelfRefs.current[i] = el}} style={{["--i" as string]: i % 3}}>
             <div className="title">{c.title}</div>
             <div className="book-inside" />
-            <div className="book-cover" style={openChapter === i ? undefined : {backgroundImage: `url("${chapterImg(c.folder, c.cover)}")`}}>
+            <div className="book-cover" style={openChapter === i || !c.cover ? undefined : {backgroundImage: `url("${chapterImg(c.folder, c.cover)}")`}}>
               {openChapter !== i && <div style={wear} />}
               {openChapter !== i && <div style={scuffLayer} />}
               {openChapter !== i && <img src={i < freeCount ? "/ribbon-green-plain.webp" : "/ribbon-red-plain.webp"} alt="" className="book-ribbon" />}
