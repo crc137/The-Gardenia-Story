@@ -13,7 +13,7 @@
 "use client"
 import HTMLFlipBook from "react-pageflip"
 import {useCallback, useEffect, useRef, useState} from "react"
-import type {Chapter} from "./chapters"
+import {getChapters, type Chapter} from "./chapters"
 import {CDN} from "./mangaCDN"
 type Panel = {img: string; text?: string}
 const chapterImg = (folder: string, name: string) => `${CDN}/manga/${encodeURIComponent(folder)}/${encodeURIComponent(name)}`
@@ -42,7 +42,8 @@ const scuffLayer = {position: "absolute", inset: 0, pointerEvents: "none", backg
 const flipDefaults = {className: "", style: {}, startPage: 0, drawShadow: true, flippingTime: 1000, startZIndex: 0, autoSize: true, maxShadowOpacity: 1, mobileScrollSupport: true, clickEventForward: true, useMouseEvents: true, swipeDistance: 30, showPageCorners: true, disableFlipByClick: false};
 const readerWidth = "min(98vw, calc(96dvh * 1.3))";
 
-export default function Manga({chapters}: {chapters: Chapter[]}) {
+export default function Manga() {
+  const [chapters, setChapters] = useState<Chapter[]>([]), [status, setStatus] = useState<"loading" | "ready" | "error">("loading"), [retry, setRetry] = useState(0);
   const [openChapter, setOpenChapter] = useState<number | null>(null), [closing, setClosing] = useState(false), [entering, setEntering] = useState(false);
   const [page, setPage] = useState(0), [portrait, setPortrait] = useState(false);
   const [returnTo, setReturnTo] = useState({dx: 0, dy: 0, scale: .45});
@@ -73,6 +74,16 @@ export default function Manga({chapters}: {chapters: Chapter[]}) {
     setClosing(true)
     setTimeout(() => {setOpenChapter(null); setClosing(false); setPage(0)}, 600)
   }, [closing, openChapter])
+
+  useEffect(() => {
+    let active = true
+    setStatus("loading")
+    getChapters().then(list => {if (active) {setChapters(list); setStatus("ready")}}).catch(err => {
+      console.error("getChapters failed:", err)
+      if (active) setStatus("error")
+    })
+    return () => {active = false}
+  }, [retry])
 
   useEffect(() => {
     if (openChapter === null || closing || page !== lastPage) return
@@ -115,10 +126,12 @@ export default function Manga({chapters}: {chapters: Chapter[]}) {
                 <div key={i}>
                   <div onClick={i === lastPage ? closeBook : undefined} style={{height: "100%", boxSizing: "border-box", display: "flex", flexDirection: "column", justifyContent: "center", gap: 3, background: "#fff", cursor: i === lastPage ? "pointer" : undefined}}>
                     {panels.map((p, j) => (
-                      <figure key={`${j}-${p.img}`} className={i > 0 && i < pages.length - 1 ? "manga-panel" : undefined} style={{position: "relative", flex: i > 0 && i < pages.length - 1 ? "0 0 calc((100% - .375rem) / 3)" : "1 1 0", margin: 0, minHeight: 0, overflow: "hidden", display: "flex", alignItems: "center", justifyContent: "center", background: "#fff"}}>
-                        <img src={p.img} alt="" style={{position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover", filter: p.img.includes("cover") ? "saturate(.9)" : "none"}} />
-                        {p.img.includes("cover") && <div style={wear} />}
-                        {p.img.includes("cover") && <div style={scuffLayer} />}
+                      <figure key={`${j}-${p.img}`} className={i > 0 && i < pages.length - 1 ? "manga-panel" : undefined} style={{position: "relative", flex: i > 0 && i < pages.length - 1 ? "0 0 calc((100% - .375rem) / 3)" : "1 1 0", margin: 0, minHeight: 0, overflow: "hidden", display: "flex", flexDirection: "column", alignItems: "center", background: "#fff"}}>
+                        <div style={{position: "relative", flex: "1 1 0", width: "100%", minHeight: 0, overflow: "hidden"}}>
+                          <img src={p.img} alt="" style={{position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover", filter: p.img.includes("cover") ? "saturate(.9)" : "none"}} />
+                          {p.img.includes("cover") && <div style={wear} />}
+                          {p.img.includes("cover") && <div style={scuffLayer} />}
+                        </div>
                         {p.text && (<figcaption style={{background: "#fff", color: "#111"}}>{p.text}</figcaption>)}
                       </figure>
                     ))}
@@ -127,6 +140,16 @@ export default function Manga({chapters}: {chapters: Chapter[]}) {
               ))}
             </HTMLFlipBook>
           </div>
+        </div>
+      )}
+      {status !== "ready" && (
+        <div style={{position: "absolute", inset: 0, display: "grid", placeItems: "center", zIndex: 3, color: "#ededed", textAlign: "center", fontSize: ".875rem"}}>
+          {status === "loading" ? "Loading..." : (
+            <div style={{display: "grid", gap: ".75rem", justifyItems: "center"}}>
+              <span>Couldn't load chapters from CDN</span>
+              <button onClick={() => setRetry(n => n + 1)} style={{padding: ".25rem .75rem", background: "#fff", color: "#111", border: ".125rem solid #111", cursor: "pointer"}}>Retry</button>
+            </div>
+          )}
         </div>
       )}
     </main>
